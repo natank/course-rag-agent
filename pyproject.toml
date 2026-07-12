@@ -1,0 +1,12 @@
+[project]
+name = "course-rag-agent"
+version = "0.1.0"
+description = "RAG + tool-use agent that answers questions about a course's lesson corpus, citing sources"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "anthropic",
+    "chromadb",
+    "openai",
+    "python-dotenv",
+]

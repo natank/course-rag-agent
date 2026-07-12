@@ -1,0 +1,19 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv
+
+# Secrets
+.env
+
+# Generated data (ingestion output, rebuildable via ingest.py)
+.chroma/
+
+# PR description draft (not part of the project, used to open the PR manually)
+PR_DESCRIPTION.md
