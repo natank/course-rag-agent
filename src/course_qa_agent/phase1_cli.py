@@ -1,5 +1,4 @@
 import argparse
-import os
 
 from anthropic import Anthropic
 from dotenv import load_dotenv
@@ -15,11 +14,19 @@ Referenced documents:
 2. lesson 1 script voiceover ready: `lesson 1/script-inworld-ready.md`
 """
 
-client = Anthropic(api_key=os.environ["ANTHROPIC_API_KEY"])
+_client: Anthropic | None = None
+
+
+def get_client() -> Anthropic:
+    """Lazy-init so importing this module (e.g. in tests) has no side effects."""
+    global _client
+    if _client is None:
+        _client = Anthropic()
+    return _client
 
 
 def ask(question: str) -> str:
-    response = client.messages.create(
+    response = get_client().messages.create(
         model="claude-sonnet-4-5",
         max_tokens=1024,
         messages=[

@@ -18,7 +18,15 @@ LESSON_CORPUS = Path.home() / "Projects" / "LLM-CODING-COURSE" / "docs"
 CHROMA_PATH = Path(__file__).parent.parent.parent / ".chroma"
 EMBEDDING_MODEL = "text-embedding-3-small"
 
-client = OpenAI()
+_client: OpenAI | None = None
+
+
+def get_client() -> OpenAI:
+    """Lazy-init so importing this module (e.g. in tests) has no side effects."""
+    global _client
+    if _client is None:
+        _client = OpenAI()
+    return _client
 
 
 def find_lesson_files() -> list[Path]:
@@ -53,7 +61,7 @@ def chunk_files(files: list[Path]) -> list[dict]:
 
 
 def embed_chunks(chunks: list[dict]) -> list[list[float]]:
-    response = client.embeddings.create(
+    response = get_client().embeddings.create(
         model=EMBEDDING_MODEL,
         input=[c["text"] for c in chunks],
     )

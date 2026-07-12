@@ -18,20 +18,42 @@ CHROMA_PATH = Path(__file__).parent.parent.parent / ".chroma"
 EMBEDDING_MODEL = "text-embedding-3-small"
 TOP_K = 3
 
-openai_client = OpenAI()
-anthropic_client = Anthropic()
-chroma_client = chromadb.PersistentClient(path=str(CHROMA_PATH))
-collection = chroma_client.get_or_create_collection("lessons")
+_openai_client: OpenAI | None = None
+_anthropic_client: Anthropic | None = None
+_collection = None
+
+
+def get_openai_client() -> OpenAI:
+    """Lazy-init so importing this module (e.g. in tests) has no side effects."""
+    global _openai_client
+    if _openai_client is None:
+        _openai_client = OpenAI()
+    return _openai_client
+
+
+def get_anthropic_client() -> Anthropic:
+    global _anthropic_client
+    if _anthropic_client is None:
+        _anthropic_client = Anthropic()
+    return _anthropic_client
+
+
+def get_collection():
+    global _collection
+    if _collection is None:
+        chroma_client = chromadb.PersistentClient(path=str(CHROMA_PATH))
+        _collection = chroma_client.get_or_create_collection("lessons")
+    return _collection
 
 
 def embed_question(question: str) -> list[float]:
-    response = openai_client.embeddings.create(model=EMBEDDING_MODEL, input=[question])
+    response = get_openai_client().embeddings.create(model=EMBEDDING_MODEL, input=[question])
     return response.data[0].embedding
 
 
 def retrieve(question: str, k: int = TOP_K) -> tuple[list[str], list[dict]]:
     query_vector = embed_question(question)
-    results = collection.query(query_embeddings=[query_vector], n_results=k)
+    results = get_collection().query(query_embeddings=[query_vector], n_results=k)
     return results["documents"][0], results["metadatas"][0]
 
 
@@ -42,7 +64,7 @@ def ask(question: str) -> tuple[str, list[dict]]:
         for text, m in zip(chunks, metadatas)
     )
 
-    response = anthropic_client.messages.create(
+    response = get_anthropic_client().messages.create(
         model="claude-sonnet-4-5",
         max_tokens=1024,
         messages=[

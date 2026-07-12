@@ -51,6 +51,16 @@ uv run src/course_qa_agent/phase2_cli.py "your question"   # ask a question
 
 Requires `ANTHROPIC_API_KEY` and `OPENAI_API_KEY` in a local `.env` (gitignored).
 
+## Tests
+
+```bash
+uv run pytest
+```
+
+Unit tests cover the pure logic (file discovery, chunking, lesson-number parsing,
+prompt/context construction) plus the OpenAI/Anthropic-calling functions with mocked
+clients — no real API calls, no cost, runs in ~1s. See `tests/`.
+
 ## uv ↔ npm cheat sheet
 
 For anyone coming from Node, like I was:
