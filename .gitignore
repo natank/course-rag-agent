@@ -12,8 +12,9 @@ wheels/
 # Secrets
 .env
 
-# Generated data (ingestion output, rebuildable via ingest.py)
+# Generated data (ingestion output, rebuildable via ingest.py / phase3_ingest.py)
 .chroma/
+.chroma_langchain/
 
 # PR description draft (not part of the project, used to open the PR manually)
 PR_DESCRIPTION.md
