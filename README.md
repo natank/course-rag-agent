@@ -23,7 +23,7 @@ retrieval pipeline and (in later phases) a tool-using agent. Full requirements �
 | 0 | Python/`uv` environment | `src/course_qa_agent/scratch.py` |
 | 1 | Raw Anthropic SDK call, hardcoded context | `src/course_qa_agent/phase1_cli.py` |
 | 2 | Real RAG: chunk → embed → store → retrieve | `src/course_qa_agent/ingest.py`, `phase2_cli.py` |
-| 3 | Rebuilt on LangChain primitives | *(in progress)* |
+| 3 | Rebuilt on LangChain primitives | `src/course_qa_agent/phase3_ingest.py`, `phase3_cli.py` |
 | 4 | LangGraph agent loop + tool use | *(planned)* |
 | 5 | Lightweight evaluation pass | *(planned)* |
 
@@ -41,12 +41,24 @@ Query (per question)   question → embed → nearest chunks (Chroma) → prompt
 Embeddings use OpenAI (`text-embedding-3-small`); generation uses Anthropic (Claude) —
 a deliberate multi-provider split, not a workaround.
 
+Phase 3 is the same picture, rebuilt on LangChain primitives (`DirectoryLoader`,
+`Chroma`, an LCEL chain) instead of hand-rolled OpenAI/Chroma calls — same chunking
+decision, same embedding model, same behavior. LangChain doesn't replace OpenAI or
+Chroma, it standardizes the interface to them (see `ai-career-path/phase3-concepts.md`
+for the full breakdown).
+
 ## Running it
 
 ```bash
 uv sync
+
+# Phase 2 (hand-rolled)
 uv run src/course_qa_agent/ingest.py                       # one-time: build the vector store
 uv run src/course_qa_agent/phase2_cli.py "your question"   # ask a question
+
+# Phase 3 (LangChain), functionally equivalent
+uv run src/course_qa_agent/phase3_ingest.py
+uv run src/course_qa_agent/phase3_cli.py "your question"
 ```
 
 Requires `ANTHROPIC_API_KEY` and `OPENAI_API_KEY` in a local `.env` (gitignored).
