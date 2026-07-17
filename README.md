@@ -24,7 +24,7 @@ retrieval pipeline and (in later phases) a tool-using agent. Full requirements �
 | 1 | Raw Anthropic SDK call, hardcoded context | `src/course_qa_agent/phase1_cli.py` |
 | 2 | Real RAG: chunk → embed → store → retrieve | `src/course_qa_agent/ingest.py`, `phase2_cli.py` |
 | 3 | Rebuilt on LangChain primitives | `src/course_qa_agent/phase3_ingest.py`, `phase3_cli.py` |
-| 4 | LangGraph agent loop + tool use | *(planned)* |
+| 4 | LangGraph agent loop + tool use | `src/course_qa_agent/tools.py`, `phase4_cli.py` |
 | 5 | Lightweight evaluation pass | *(planned)* |
 
 Each phase is a runnable, demoable increment — not a throwaway step toward the "real"
@@ -47,6 +47,21 @@ decision, same embedding model, same behavior. LangChain doesn't replace OpenAI 
 Chroma, it standardizes the interface to them (see `ai-career-path/phase3-concepts.md`
 for the full breakdown).
 
+## Phase 4 — the agent decides
+
+Phases 2-3 always retrieve, unconditionally. Phase 4 gives the agent a menu of three
+tools — `retrieve` (the Phase 3 retriever, wrapped as a tool), `list_lessons` (exact
+lesson count/list, direct filesystem read), and `get_lesson_status` (does a lesson have
+a `retrospective.md`, direct filesystem read) — and lets a LangGraph ReAct agent decide
+which one (if any) a given question needs, instead of the code hardcoding the path.
+See `ai-career-path/phase4-concepts.md` for the full mental model and reasoning.
+
+```bash
+uv run src/course_qa_agent/phase4_cli.py "which lesson introduces regression tests?"  # -> retrieve
+uv run src/course_qa_agent/phase4_cli.py "how many lessons are there?"                # -> list_lessons
+uv run src/course_qa_agent/phase4_cli.py "does lesson 20 have a retrospective yet?"    # -> get_lesson_status
+```
+
 ## Running it
 
 ```bash
@@ -59,6 +74,9 @@ uv run src/course_qa_agent/phase2_cli.py "your question"   # ask a question
 # Phase 3 (LangChain), functionally equivalent
 uv run src/course_qa_agent/phase3_ingest.py
 uv run src/course_qa_agent/phase3_cli.py "your question"
+
+# Phase 4 (LangGraph agent + tools) — requires the Phase 3 vector store to exist
+uv run src/course_qa_agent/phase4_cli.py "your question"
 ```
 
 Requires `ANTHROPIC_API_KEY` and `OPENAI_API_KEY` in a local `.env` (gitignored).
